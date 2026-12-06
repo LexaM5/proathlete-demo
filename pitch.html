@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ProAthlete — Презентация системы для хоккейных клубов и сборных</title>
+  <style>
+    @page {
+      size: 16in 9in;
+      margin: 0;
+    }
+    :root {
+      --bg: #050811;
+      --bg-card: rgba(10, 22, 46, 0.88);
+      --border: rgba(0, 229, 255, 0.28);
+      --cyan: #00E5FF;
+      --emerald: #10B981;
+      --amber: #F59E0B;
+      --crimson: #FF3366;
+      --violet: #A855F7;
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #02050B;
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      overflow-x: hidden;
+    }
+    .deck {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px 20px 84px 20px;
+    }
+    .slide {
+      display: none;
+      width: min(1280px, 96vw);
+      aspect-ratio: 16 / 9;
+      background:
+        radial-gradient(circle at 88% 12%, rgba(0, 229, 255, 0.14), transparent 40%),
+        radial-gradient(circle at 12% 88%, rgba(16, 185, 129, 0.10), transparent 38%),
+        linear-gradient(155deg, #060B18 0%, #09142A 55%, #040812 100%);
+      border: 1.5px solid rgba(0, 229, 255, 0.35);
+      border-radius: 18px;
+      padding: 36px 46px 32px 46px;
+      position: relative;
+      overflow: hidden;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+    }
+    .slide.active {
+      display: flex;
+    }
+    .slide-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .kicker {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 1.4px;
+      color: var(--cyan);
+      text-transform: uppercase;
+    }
+    .slide-num {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--muted);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: rgba(2, 6, 23, 0.6);
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(32px, 3.6vw, 52px);
+      line-height: 1.12;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      color: #FFFFFF;
+    }
+    h2 {
+      margin: 0 0 10px 0;
+      font-size: clamp(24px, 2.4vw, 34px);
+      line-height: 1.18;
+      font-weight: 900;
+      color: #FFFFFF;
+    }
+    .subtitle {
+      font-size: clamp(15px, 1.35vw, 19px);
+      color: #CBD5E1;
+      line-height: 1.45;
+      margin: 8px 0 0 0;
+    }
+    .accent-cyan { color: var(--cyan); }
+    .accent-green { color: var(--emerald); }
+    .accent-amber { color: var(--amber); }
+    .accent-red { color: var(--crimson); }
+    .body-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 16px;
+      min-height: 0;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .card-green { border-color: rgba(16, 185, 129, 0.48); background: rgba(6, 36, 32, 0.52); }
+    .card-amber { border-color: rgba(245, 158, 11, 0.48); background: rgba(42, 28, 6, 0.52); }
+    .card-red   { border-color: rgba(255, 51, 102, 0.48); background: rgba(46, 10, 22, 0.52); }
+    .card-purple{ border-color: rgba(168, 85, 247, 0.48); background: rgba(28, 14, 48, 0.55); }
+    .card-title {
+      font-size: clamp(15px, 1.3vw, 18px);
+      font-weight: 800;
+      color: #FFFFFF;
+      margin: 0;
+    }
+    .card-text {
+      font-size: clamp(12.5px, 1.02vw, 14.5px);
+      color: #CBD5E1;
+      line-height: 1.45;
+      margin: 0;
+    }
+    .kpi {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: clamp(26px, 2.5vw, 38px);
+      font-weight: 900;
+      line-height: 1.05;
+      color: var(--cyan);
+    }
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .pill {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: 8px;
+      border: 1px solid rgba(0, 229, 255, 0.4);
+      background: rgba(0, 229, 255, 0.12);
+      color: #67E8F9;
+    }
+    .pill-green { border-color: rgba(16, 185, 129, 0.5); background: rgba(16, 185, 129, 0.14); color: #6EE7B7; }
+    .pill-amber { border-color: rgba(245, 158, 11, 0.5); background: rgba(245, 158, 11, 0.14); color: #FDE68A; }
+    .pill-red   { border-color: rgba(255, 51, 102, 0.5); background: rgba(255, 51, 102, 0.14); color: #FDA4AF; }
+    table.cmp {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: clamp(12px, 1vw, 14px);
+      background: rgba(7, 15, 32, 0.85);
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    table.cmp th {
+      background: rgba(0, 229, 255, 0.14);
+      color: #67E8F9;
+      text-align: left;
+      padding: 11px 14px;
+      font-weight: 800;
+      border-bottom: 1px solid var(--border);
+    }
+    table.cmp td {
+      padding: 10px 14px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      color: #E2E8F0;
+    }
+    table.cmp tr:last-child td { border-bottom: none; }
+    .roster-mock {
+      background: rgba(4, 10, 24, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .roster-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: rgba(12, 24, 50, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      font-size: 13px;
+    }
+    .footer-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 10px;
+      border-top: 1px solid rgba(148, 163, 184, 0.16);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .controls {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(8, 18, 38, 0.92);
+      border: 1px solid rgba(0, 229, 255, 0.45);
+      padding: 8px 14px;
+      border-radius: 99px;
+      backdrop-filter: blur(10px);
+      z-index: 100;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+    }
+    .btn {
+      background: rgba(0, 229, 255, 0.14);
+      border: 1px solid rgba(0, 229, 255, 0.45);
+      color: #67E8F9;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 7px 14px;
+      border-radius: 99px;
+      cursor: pointer;
+    }
+    .btn:hover { background: rgba(0, 229, 255, 0.28); color: #FFFFFF; }
+    .counter {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      font-weight: 800;
+      color: #FFFFFF;
+      min-width: 62px;
+      text-align: center;
+    }
+    .demo-cta {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 12px 22px;
+      border-radius: 12px;
+      background: linear-gradient(90deg, #00E5FF, #10B981);
+      color: #04101E;
+      font-weight: 900;
+      font-size: 16px;
+      text-decoration: none;
+    }
+    @media print {
+      html, body {
+        background: #050811;
+      }
+      .controls {
+        display: none !important;
+      }
+      .deck {
+        display: block;
+        padding: 0;
+        min-height: auto;
+      }
+      .slide {
+        display: flex !important;
+        width: 16in;
+        height: 9in;
+        max-width: none;
+        aspect-ratio: auto;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+        padding: 0.65in 0.8in 0.5in 0.8in;
+        page-break-after: always;
+        break-after: page;
+      }
+      .slide:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="deck" id="deck">
+
+    <!-- SLIDE 1 -->
+    <section class="slide active">
+      <div class="slide-top">
+        <span class="kicker">◆ PROATHLETE • BELARUS HOCKEY SYSTEM v4.0</span>
+        <span class="slide-num">01 / 12</span>
+      </div>
+      <div class="body-area">
+        <div class="pill-row">
+          <span class="pill">iOS • Android • Web</span>
+          <span class="pill pill-green">Любые часы и датчики</span>
+          <span class="pill pill-amber">Режим без гаджетов</span>
+        </div>
+        <h1><span class="accent-cyan">ProAthlete</span> — цифровой штаб<br/>готовности и прогресса хоккеиста</h1>
+        <p class="subtitle" style="max-width: 880px;">
+          Два независимых контура в одном приложении: <strong>Личный помощник игрока</strong> (зал, лёд, смены, AI-питание и эталоны ФХБ) + <strong>Закрытый кабинет тренера</strong> («светофор» команды к 08:30 утра, риски травм и управление нагрузкой).
+        </p>
+        <div class="grid-4" style="margin-top: 10px;">
+          <div class="card">
+            <div class="kpi">08:30</div>
+            <p class="card-text"><strong>Светофор состава</strong><br/>готов ещё до утренней ледовой тренировки</p>
+          </div>
+          <div class="card card-green">
+            <div class="kpi accent-green">100%</div>
+            <p class="card-text"><strong>Охват игроков</strong><br/>с любыми часами или вообще без гаджетов</p>
+          </div>
+          <div class="card card-purple">
+            <div class="kpi" style="color:#C084FC;">6 амплуа</div>
+            <p class="card-text"><strong>Модели LW, RW, C, LD, RD, G</strong><br/>и возрастные нормативы</p>
+          </div>
+          <div class="card card-amber">
+            <div class="kpi accent-amber">0 ₽</div>
+            <p class="card-text"><strong>На старт команды</strong><br/>не нужно закупать дорогие датчики всем</p>
+          </div>
+        </div>
+      </div>
+      <div class="footer-line">
+        <span>Живое демо в браузере: https://lexam5.github.io/proathlete-demo/</span>
+        <span>Навигация: стрелки ← / → • Пробел</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 2 -->
+    <section class="slide">
+      <div class="slide-top">
+        <span class="kicker">◆ ПРОБЛЕМАТИКА</span>
+        <span class="slide-num">02 / 12</span>
+      </div>
+      <h2>Почему команды теряют игроков по ходу сезона</h2>
+      <div class="body-area">
+        <div class="grid-2">
+          <div class="card card-red">
+            <h3 class="card-title accent-red">1. Слепая зона между нагрузкой и сном</h3>
+            <p class="card-text">Игрок не выспался или заболевает, но боится сказать тренеру — выходит на максимальную штангу или тяжёлый лёд. Итог: растяжение паха, воспаление колена или вылет на 2–3 недели.</p>
+          </div>
+          <div class="card card-red">
+            <h3 class="card-title accent-red">2. «Забитые» ноги в день игры</h3>
+            <p class="card-text">Накануне матча молодые хоккеисты часто перегружают ноги в тренажёрном зале — на следующий день теряются взрывной первый шаг и концовка третьего периода.</p>
+          </div>
+          <div class="card card-amber">
+            <h3 class="card-title accent-amber">3. Дефицит веса и энергии на сборах</h3>
+            <p class="card-text">У половины юниоров недобор калорий и белка, но считать каждый грамм в обычных приложениях долго — питание забрасывают через 3 дня.</p>
+          </div>
+          <div class="card card-amber">
+            <h3 class="card-title accent-amber">4. Данные разбросаны по чатам и блокнотам</h3>
+            <p class="card-text">Один игрок пишет вес в заметки, второй присылает скрин с часов в Telegram, третий ничего не ведёт. У главного тренера и врача нет единой сводки команды.</p>
+          </div>
+        </div>
+      </div>
+      <div class="footer-line">
+        <span>ProAthlete переводит подготовку от догадок к ежедневным цифрам</span>
+        <span>Слайд 2 из 12</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 3 -->
+    <section class="slide">
+      <div class="slide-top">
+        <span class="kicker">◆ ДВУХКОНТУРНАЯ АРХИТЕКТУРА</span>
+        <span class="slide-num">03 / 12</span>
+      </div>
+      <h2>Два раздельных интерфейса и полная приватность</h2>
+      <div class="body-area">
+        <div class="grid-2">
+          <div class="card">
+            <div class="pill" style="align-self:flex-start;">КОНТУР 1 • Я — ИГРОК</div>
+            <h3 class="card-title" style="font-size:21px;">Личный терминал хоккеиста</h3>
+            <p class="card-text">• Видит <strong>только свои данные</strong>: сон, пульс, зал, смены, рацион и прогресс.</p>
+            <p class="card-text">• Сравнивает себя только с <strong>обезличенными эталонами ФХБ</strong> для своего возраста и амплуа.</p>
+            <p class="card-text">• <strong>Нет доступа</strong> к чужим весам, травмам или готовности партнёров.</p>
+            <div class="pill-row">
+              <span class="pill">ОБЗОР</span>
+              <span class="pill">ЗАЛ (AI)</span>
+              <span class="pill">СМЕНЫ</span>
+              <span class="pill">ПРОГРЕСС</span>
+              <span class="pill">ПРОФИЛЬ</span>
+            </div>
+          </div>
+          <div class="card card-green">
+            <div class="pill pill-green" style="align-self:flex-start;">КОНТУР 2 • Я — ТРЕНЕР (PIN)</div>
+            <h3 class="card-title" style="font-size:21px;">Закрытый кабинет тренерского штаба</h3>
+            <p class="card-text">• Роли штаба: <strong>Главный тренер, ОФП, Тренер вратарей, Спортивный врач, Директор</strong>.</p>
+            <p class="card-text">• Полный «светофор» команды к 08:30 утра, причины рисков и рекомендации по допуску.</p>
+            <p class="card-text">• Фильтры по риску (<code>🟢 / 🟡 / 🔴</code>) и линиям (<em>Нападающие / Защитники / Вратари</em>) + экспорт в Telegram.</p>
+            <div class="pill-row">
+              <span class="pill pill-green">СВЕТОФОР</span>
+              <span class="pill pill-green">РИСКИ ТРАВМ</span>
+              <span class="pill pill-green">НОРМАТИВЫ</span>
+              <span class="pill pill-green">ОТЧЁТ В ШТАБ</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="footer-line">
+        <span>Приватность внутри раздевалки защищена и в интерфейсе, и на уровне БД (Supabase RLS)</span>
+        <span>Слайд 3 из 12</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 4 -->
+    <section class="slide">
+      <div class="slide-top">
+        <span class="kicker">◆ УНИВЕРСАЛЬНОСТЬ ПО ОБОРУДОВАНИЮ</span>
+        <span class="slide-num">04 / 12</span>
+      </div>
+      <h2>Работает у <span class="accent-green">100% команды</span>: любые часы, датчики или вообще без них</h2>
+      <div class="body-area">
+        <div class="grid-3">
+          <div class="card">
+            <div class="pill" style="align-self:flex-start;">⌚ ЛЮБЫЕ СМАРТ-ЧАСЫ</div>
+            <h3 class="card-title">Apple Health / Health Connect</h3>
+            <p class="card-text"><strong>Apple Watch, Garmin, Polar, WHOOP, Suunto, Xiaomi, Huawei, Samsung.</strong><br/>Утро читает сон, пульс покоя, ВСР и индекс восстановления без привязки к бренду.</p>
+          </div>
+          <div class="card">
+            <div class="pill" style="align-self:flex-start;">📡 ЛЮБЫЕ ПУЛЬСОМЕТРЫ</div>
+            <h3 class="card-title">Стандарт Bluetooth 0x180D</h3>
+            <p class="card-text"><strong>Polar H10/H9, Garmin, Wahoo, Coospo, Magene</strong> и трансляция пульса с часов.<br/>Живой пульс в зале/на льду + контроль снятого ремня.</p>
+          </div>
+          <div class="card card-green">
+            <div class="pill pill-green" style="align-self:flex-start;">📝 БЕЗ ГАДЖЕТОВ ($0)</div>
+            <h3 class="card-title">Wellness (15с) + sRPE (5с)</h3>
+            <p class="card-text">Если у игрока нет ни часов, ни датчика:<br/><strong>Утро:</strong> сон, усталость ног, энергия и карта боли.<br/><strong>После льда:</strong> <code>мин × RPE = AU</code>. Наравне со всеми попадает в сводку тренера!</p>
+          </div>
+        </div>
+        <div class="card" style="padding:12px 18px; flex-direction:row; justify-content:space-between; align-items:center;">
+          <span class="card-text"><strong>В кабинете тренера рядом с каждым игроком виден источник:</strong></span>
+          <div class="pill-row" style="margin:0;">
+            <span class="pill">⌚+📡 Часы + BLE</span>
+            <span class="pill">⌚ Смарт-часы</span>
+            <span class="pill">📡 BLE-пульсометр</span>
+            <span class="pill pill-green">📝 Чек-ин + sRPE</span>
+          </div>
+        </div>
+      </div>
+      <div class="footer-line">
+        <span>Отсутствие часов не мешает внедрению системы даже в детской и юношеской школе</span>
+        <span>Слайд 4 из 12</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 5 -->
+    <section class="slide">
+      <div class="slide-top">
+        <span class="kicker">◆ КАБИНЕТ ТРЕНЕРА В 08:30 УТРА</span>
+        <span class="slide-num">05 / 12</span>
+      </div>
+      <h2>Светофор допуска состава за 30 секунд до выхода на лёд</h2>
+      <div class="body-area">
+        <div class="grid-2">
+          <div class="roster-mock">
+            <div style="display:flex; justify-content:space-between; font-size:12px; color:#67E8F9; font-weight:800;">
+              <span>СВОДКА • БЛР U17 / ДИНАМО</span>
+              <span>🟢 16 &nbsp; 🟡 3 &nbsp; 🔴 2 &nbsp; Сон: 81%</span>
+            </div>
+            <div class="roster-row" style="border-color: rgba(16,185,129,0.45);">
+              <div><strong>#27 Илья Савицкий (C)</strong><br/><span style="color:#94A3B8;font-size:11px;">⌚+📡 Apple Watch + Polar H10 • Сон 89% • HRV 91 мс</span></div>
+              <span class="pill pill-green">🟢 ГОТОВ</span>
+            </div>
+            <div class="roster-row" style="border-color: rgba(16,185,129,0.45);">
+              <div><strong>#11 Егор Борисенко (RW)</strong><br/><span style="color:#94A3B8;font-size:11px;">📝 Чек-ин + sRPE • Wellness 85% • Нагрузка 450 AU</span></div>
+              <span class="pill pill-green">🟢 ГОТОВ</span>
+            </div>
+            <div class="roster-row" style="border-color: rgba(245,158,11,0.5);">
+              <div><strong>#31 Владислав Круковский (G)</strong><br/><span style="color:#FDE68A;font-size:11px;">📝 Чек-ин + sRPE • Контроль паха после льда</span></div>
+              <span class="pill pill-amber">🟡 КОНТРОЛЬ</span>
+            </div>
+            <div class="roster-row" style="border-color: rgba(255,51,102,0.55);">
+              <div><strong>#55 Максим Громов (LD)</strong><br/><span style="color:#FDA4AF;font-size:11px;">⌚ WHOOP 4.0 • IMMUNE_LOCK • RHR +6 BPM • Сон 58%</span></div>
+              <span class="pill pill-red">🔴 РИСК</span>
+            </div>
+          </div>
+          <div class="body-area" style="gap:12px;">
+            <div class="card card-green">
+              <h3 class="card-title accent-green">🟢 Полный допуск</h3>
+              <p class="card-text">Можно ставить максимальные веса в зале, полные смены и контрольные спарринги.</p>
+            </div>
+            <div class="card card-amber">
+              <h3 class="card-title accent-amber">🟡 Контроль объёма</h3>
+              <p class="card-text">Играет и катается, но работа в зале урезается до 75–80% с акцентом на больную зону.</p>
+            </div>
+            <div class="card card-red">
+              <h3 class="card-title accent-red">🔴 Ограничение + врач</h3>
+              <p class="card-text">Сработал <code>IMMUNE_LOCK</code> или критический недосып: запрет тяжёлой штанги, отправка врачу.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="footer-line">
+        <span>Кнопка «Сводка в штаб» собирает готовый отчёт для Telegram за 1 нажатие</span>
+        <span>Слайд 5 из 12</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 6 -->
+    <section class="slide">
+      <div class="slide-top">
+        <span class="kicker">◆ КОНТУР ИГРОКА • УМНЫЙ ЗАЛ И БРОСКОВАЯ</span>
+        <span class="slide-num">06 / 12</span>
+      </div>
+      <h2>Силовой тренинг под амплуа и защита ног перед игрой</h2>
+      <div class="body-area">
+        <div class="grid-3">
+          <div class="card">
+            <h3 class="card-title accent-cyan">Советник Системы</h3>
+            <p class="card-text">В зелёный день предлагает прогрессию <strong>+2.5–5 кг</strong>. В День игры или красную зону сам снижает веса ног до <strong>60–70%</strong> (режим активации ЦНС без забития).</p>
+            <p class="card-text" style="color:#6EE7B7;"><strong>До 18 лет:</strong> блокировка опасных максимумов на 1 повтор (1ПМ).</p>
+          </div>
+          <div class="card">
+            <h3 class="card-title accent-cyan">AI-видеоконтроль и отдых</h3>
+            <p class="card-text"><strong>Камера подхода:</strong> AI оценивает глубину седа, угол спины/коленей и скорость подъёма (VBT), сразу давая совет по весу.</p>
+            <p class="card-text"><strong>Таймер отдыха:</strong> вибросигнал ровно при падении пульса ниже <strong>120 уд/мин</strong>.</p>
+          </div>
+          <div class="card">
+            <h3 class="card-title accent-cyan">Бросковая + Импорт плана</h3>
+            <p class="card-text"><strong>4 типа бросков:</strong> кистевой с места, с хода, с неудобной руки, в касание (one-timer).</p>
+            <p class="card-text"><strong>План из текста:</strong> вставляешь программу тренера из Telegram или Заметок — система сама разбирает дни и подходы.</p>
+          </div>
+        </div>
+      </div>
+      <div class="footer-line">
+        <span>Учёт коэффициента относительной силы (вес штанги / вес тела) стимулирует взрывную мощность без лишнего веса</span>
+        <span>Слайд 6 из 12</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 7 -->
+    <section class="slide">
+      <div class="slide-top">
+        <span class="kicker">◆ КОНТУР ИГРОКА • СМЕНЫ И ЛЁД</span>
+        <span class="slide-num">07 / 12</span>
+      </div>
+      <h2>Контроль интенсивности смен: с датчиком и без него</h2>
+      <div class="body-area">
+        <div class="grid-2">
+          <div class="card">
+            <div class="pill" style="align-self:flex-start;">📡 РЕЖИМ С ПУЛЬСОМЕТРОМ (BLE)</div>
+            <h3 class="card-title">Анаэробные смены + сброс HRR60</h3>
+            <p class="card-text">• Настраиваемый цикл (например, <strong>45с работа / 90с лавка</strong> или ручная кнопка по свистку).</p>
+            <p class="card-text">• Контроль удержания <strong>≥ 85% ЧСС<sub>max</sub></strong> и скорости восстановления пульса на лавке за 60 секунд (<strong>HRR60</strong>).</p>
+            <p class="card-text">• <strong>Дуэль с «Тенью»:</strong> наложение кривой вашей лучшей прошлой тренировки поверх живого графика.</p>
+          </div>
+          <div class="card card-green">
+            <div class="pill pill-green" style="align-self:flex-start;">📝 РЕЖИМ БЕЗ ДАТЧИКА (5 СЕКУНД)</div>
+            <h3 class="card-title">Международный стандарт sRPE</h3>
+            <p class="card-text">• Игрок выбирает: <strong>Лёд / Зал / Игра / Восстановление</strong>, длительность (30–120 мин) и тяжесть <strong>RPE 1–10</strong>.</p>
+            <p class="card-text">• Пример: <code>75 мин льда × RPE 8 = 600 AU</code>.</p>
+            <p class="card-text">• Тренер видит точную динамику нагрузки за неделю даже у игроков без ремня и часов.</p>
+          </div>
+        </div>
+      </div>
+      <div class="footer-line">
+        <span>Оба режима автоматически суммируются в профиле игрока и сводке тренерского штаба</span>
+        <span>Слайд 7 из 12</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 8 -->
+    <section class="slide">
+      <div class="slide-top">
+        <span class="kicker">◆ КОНТУР ИГРОКА • СПОРТИВНОЕ ПИТАНИЕ</span>
+        <span class="slide-num">08 / 12</span>
+      </div>
+      <h2>Питание за 3 секунды: фото тарелки + штрих-код магазина</h2>
+      <div class="body-area">
+        <div class="grid-3">
+          <div class="card">
+            <div class="kpi" style="font-size:28px;">📸 Фото</div>
+            <h3 class="card-title">AI-анализ тарелки</h3>
+            <p class="card-text">Для домашней еды, столовой на сборах или кафе. Сфотографировал — нейросеть сама распознала блюда, вес, ккал и БЖУ.</p>
+          </div>
+          <div class="card card-green">
+            <div class="kpi accent-green" style="font-size:28px;">📦 Штрих-код</div>
+            <h3 class="card-title">Закрытые товары (OpenFoodFacts)</h3>
+            <p class="card-text">Творог, йогурт, батончик, молоко, сок (EAN-13 / EAN-8 / GS1). Точные данные с этикетки за 1 секунду и пересчёт под любую порцию в граммах.</p>
+          </div>
+          <div class="card card-amber">
+            <div class="kpi accent-amber" style="font-size:28px;">🏒 День игры</div>
+            <h3 class="card-title">Защита боевого веса</h3>
+            <p class="card-text">Автоматический расчёт нормы ккал и белка (~2 г/кг), контроль воды, безопасный запрет сушки до 18 лет и быстрые шаблоны питания на сборе.</p>
+          </div>
+        </div>
+      </div>
+      <div class="footer-line">
+        <span>Убирает рутину подсчёта калорий — игрок закрывает дневник питания в 3 касания</span>
+        <span>Слайд 8 из 12</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 9 -->
+    <section class="slide">
+      <div class="slide-top">
+        <span class="kicker">◆ МАСШТАБ НА ВСЮ ВЕРТИКАЛЬ</span>
+        <span class="slide-num">09 / 12</span>
+      </div>
+      <h2>Единая шкала команд: от школы до КХЛ и <span class="accent-cyan">Своей команды</span></h2>
+      <div class="body-area">
+        <div class="grid-2">
+          <div class="card">
+            <h3 class="card-title">Встроенная вертикаль и произвольный клуб</h3>
+            <div class="pill-row">
+              <span class="pill">Динамо-Джуниверс</span>
+              <span class="pill">Сборная U17</span>
+              <span class="pill">Сборная U18</span>
+              <span class="pill">U20 / Динамо-Шинник</span>
+              <span class="pill">Экстралига</span>
+              <span class="pill">Динамо-Минск (КХЛ)</span>
+              <span class="pill">Национальная сборная</span>
+              <span class="pill pill-green">+ Своя команда (любая ДЮСШ)</span>
+            </div>
+            <p class="card-text" style="margin-top:8px;">Переход игрока на ступень выше сохраняет всю историю его антропометрии, силовых и ледовых нормативов.</p>
+          </div>
+          <div class="card">
+            <h3 class="card-title">Нормативы ФХБ по возрастам и амплуа</h3>
+            <p class="card-text">• Прыжок с места вверх (<strong>CMJ</strong>)</p>
+            <p class="card-text">• Спринт <strong>30 м</strong> и челнок на льду</p>
+            <p class="card-text">• Присед / тяга трэп-грифа относительно веса тела</p>
+            <p class="card-text">• Скорость кистевого броска и восстановление <strong>HRR60</strong></p>
+          </div>
+        </div>
+      </div>
+      <div class="footer-line">
+        <span>Тренер видит процент выполнения нормативов по каждому игроку и всей линии</span>
+        <span>Слайд 9 из 12</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 10 -->
+    <section class="slide">
+      <div class="slide-top">
+        <span class="kicker">◆ СРАВНЕНИЕ С АНАЛОГАМИ</span>
+        <span class="slide-num">10 / 12</span>
+      </div>
+      <h2>Почему ProAthlete выгоднее дорогих систем и таблиц</h2>
+      <div class="body-area">
+        <table class="cmp">
+          <thead>
+            <tr>
+              <th>Критерий</th>
+              <th style="color:#6EE7B7;">ProAthlete</th>
+              <th>WHOOP / Polar Team Pro</th>
+              <th>Excel + Чаты в Telegram</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Обязательные гаджеты</strong></td>
+              <td><strong class="accent-green">Не нужны ($0 старт)</strong> — любые часы или чек-ин без них</td>
+              <td>Дорогие браслеты/датчики на каждого игрока</td>
+              <td>Не поддерживаются / скрины вручную</td>
+            </tr>
+            <tr>
+              <td><strong>Хоккейная специфика</strong></td>
+              <td><strong class="accent-green">Да:</strong> 6 амплуа, смены 45/90, бросковая, разгрузка ног перед игрой</td>
+              <td>Общие кардио-метрики без зала и амплуа</td>
+              <td>Нет алгоритмов</td>
+            </tr>
+            <tr>
+              <td><strong>Приватность в раздевалке</strong></td>
+              <td><strong class="accent-green">Два контура:</strong> игрок видит только себя, штаб — за PIN</td>
+              <td>Есть в корпоративных версиях</td>
+              <td>Сливы в общих чатах</td>
+            </tr>
+            <tr>
+              <td><strong>Питание (фото + штрих-код)</strong></td>
+              <td><strong class="accent-green">Встроено в приложение</strong></td>
+              <td>Отсутствует</td>
+              <td>Отсутствует</td>
+            </tr>
+            <tr>
+              <td><strong>Время тренера утром</strong></td>
+              <td><strong class="accent-green">30 секунд</strong> на весь светофор команды</td>
+              <td>10–20 минут на выгрузку</td>
+              <td>30–60 минут сбора ответов</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="footer-line">
+        <span>Единственное решение, где зал, лёд, восстановление, питание и кабинет тренера объединены под хоккей</span>
+        <span>Слайд 10 из 12</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 11 -->
+    <section class="slide">
+      <div class="slide-top">
+        <span class="kicker">◆ НАДЁЖНОСТЬ И ТЕХНОЛОГИИ</span>
+        <span class="slide-num">11 / 12</span>
+      </div>
+      <h2>Готов к выездам, раздевалке и серьёзной нагрузке</h2>
+      <div class="body-area">
+        <div class="grid-3">
+          <div class="card">
+            <h3 class="card-title accent-cyan">100% Работа оффлайн</h3>
+            <p class="card-text">На выездах, в ледовых дворцах без связи и в самолёте все записи сохраняются в память телефона и автоматически синхронизируются при появлении интернета.</p>
+          </div>
+          <div class="card card-green">
+            <h3 class="card-title accent-green">Защита данных (PostgreSQL + RLS)</h3>
+            <p class="card-text">Видео подходов и фото еды хранятся в закрытых бакетах, а доступ по ролям (игрок ↔ тренер) проверяется не только на экране, но и на сервере.</p>
+          </div>
+          <div class="card card-purple">
+            <h3 class="card-title" style="color:#E9D5FF;">Проверенное ядро (99/99 тестов)</h3>
+            <p class="card-text">Все расчёты допусков, пульса, смен `45/90`, относительной силы, нормативов, штрих-кодов и режима «Без гаджетов» покрыты автоматическими тестами.</p>
+          </div>
+        </div>
+      </div>
+      <div class="footer-line">
+        <span>Поддержка iOS, Android и мгновенной веб-версии без установки для показа штабу</span>
+        <span>Слайд 11 из 12</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 12 -->
+    <section class="slide">
+      <div class="slide-top">
+        <span class="kicker">◆ ПРЕДЛОЖЕНИЕ ПО ВНЕДРЕНИЮ</span>
+        <span class="slide-num">12 / 12</span>
+      </div>
+      <div class="body-area">
+        <h1>Запустим <span class="accent-green">бесплатный пилот на 14 дней</span> на одной команде за 1 день</h1>
+        <div class="grid-3" style="margin-top:6px;">
+          <div class="card">
+            <div class="pill" style="align-self:flex-start;">ДЕНЬ 1 • СТАРТ</div>
+            <h3 class="card-title">Подключение штаба и состава</h3>
+            <p class="card-text">Выдаём код команды, настраиваем PIN тренера и выбираем каждому игроку режим (часы / датчик / без гаджетов).</p>
+          </div>
+          <div class="card">
+            <div class="pill" style="align-self:flex-start;">ДНИ 2–7 • СБОР БАЗЫ</div>
+            <h3 class="card-title">Привычка 20 секунд в день</h3>
+            <p class="card-text">Утром — скан с часов или Wellness-чек-ин; после льда — 5-секундная отметка нагрузки и питание.</p>
+          </div>
+          <div class="card card-green">
+            <div class="pill pill-green" style="align-self:flex-start;">ДНИ 8–14 • РЕЗУЛЬТАТ</div>
+            <h3 class="card-title">Управление рисками до льда</h3>
+            <p class="card-text">К 08:30 утра штаб видит светофор команды, снимает пик нагрузки с уставших игроков и подводит лидеров к играм свежими.</p>
+          </div>
+        </div>
+        <div class="card" style="flex-direction:row; justify-content:space-between; align-items:center; padding:16px 22px; margin-top:4px;">
+          <div>
+            <div class="card-title">Попробуйте интерактивную версию прямо сейчас (код тренера: <code>2026</code>)</div>
+            <div class="card-text" style="margin-top:4px; color:#67E8F9; font-family:ui-monospace, monospace;">https://lexam5.github.io/proathlete-demo/</div>
+          </div>
+          <a class="demo-cta" href="https://lexam5.github.io/proathlete-demo/" target="_blank" rel="noopener">Открыть живое демо →</a>
+        </div>
+      </div>
+      <div class="footer-line">
+        <span>ProAthlete v4.0 • Готово к пилотному запуску</span>
+        <span>Слайд 12 из 12</span>
+      </div>
+    </section>
+
+  </main>
+
+  <nav class="controls" aria-label="Управление презентацией">
+    <button class="btn" id="prevBtn">← Назад</button>
+    <span class="counter" id="counter">1 / 12</span>
+    <button class="btn" id="nextBtn">Далее →</button>
+    <button class="btn" id="fsBtn">⛶ На весь экран</button>
+    <button class="btn" id="printBtn">🖨️ PDF</button>
+  </nav>
+
+  <script>
+    (function () {
+      var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+      var counter = document.getElementById('counter');
+      var idx = 0;
+
+      function show(next) {
+        idx = (next + slides.length) % slides.length;
+        slides.forEach(function (el, i) {
+          el.classList.toggle('active', i === idx);
+        });
+        counter.textContent = (idx + 1) + ' / ' + slides.length;
+      }
+
+      document.getElementById('prevBtn').addEventListener('click', function () { show(idx - 1); });
+      document.getElementById('nextBtn').addEventListener('click', function () { show(idx + 1); });
+      document.getElementById('printBtn').addEventListener('click', function () { window.print(); });
+      document.getElementById('fsBtn').addEventListener('click', function () {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+        } else {
+          document.exitFullscreen && document.exitFullscreen();
+        }
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+          e.preventDefault();
+          show(idx + 1);
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+          e.preventDefault();
+          show(idx - 1);
+        } else if (e.key === 'f' || e.key === 'F') {
+          document.getElementById('fsBtn').click();
+        }
+      });
+
+      var touchStartX = null;
+      document.addEventListener('touchstart', function (e) {
+        if (e.touches && e.touches[0]) touchStartX = e.touches[0].clientX;
+      }, { passive: true });
+      document.addEventListener('touchend', function (e) {
+        if (touchStartX === null || !e.changedTouches || !e.changedTouches[0]) return;
+        var dx = e.changedTouches[0].clientX - touchStartX;
+        touchStartX = null;
+        if (Math.abs(dx) > 45) show(dx < 0 ? idx + 1 : idx - 1);
+      }, { passive: true });
+    })();
+  </script>
+</body>
+</html>
